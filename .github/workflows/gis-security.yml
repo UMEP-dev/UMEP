@@ -1,0 +1,232 @@
+
+name: QGIS Security Validation
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: UMEP Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout UMEP
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install security scanners
+        run: |
+          python -m pip install \
+            bandit \
+            detect-secrets \
+            flake8
+
+      - name: Prepare UMEP package
+        run: |
+          python - <<'PY'
+          import configparser
+          import os
+          import shutil
+          from pathlib import Path
+
+          config = configparser.ConfigParser()
+          config.read("pb_tool.cfg")
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          package = temp / "package" / "UMEP"
+          package.mkdir(parents=True, exist_ok=True)
+
+          files = config["files"]
+
+          for key in [
+              "python_files",
+              "main_dialog",
+              "compiled_ui_files",
+              "extras",
+              "resource_files",
+          ]:
+              for filename in files.get(key, "").split():
+                  source = Path(filename)
+                  if not source.is_file():
+                      raise FileNotFoundError(filename)
+                  shutil.copy2(source, package / source.name)
+
+          for dirname in files.get("extra_dirs", "").split():
+              source = Path(dirname)
+              if not source.is_dir():
+                  raise FileNotFoundError(dirname)
+
+              shutil.copytree(
+                  source,
+                  package / dirname,
+                  ignore=shutil.ignore_patterns(
+                      "__pycache__", "*.pyc", ".git"
+                  ),
+              )
+
+          for filename in [
+              "resources.py",
+              ".bandit",
+              ".secrets.baseline",
+              ".flake8",
+          ]:
+              if Path(filename).is_file():
+                  shutil.copy2(filename, package / filename)
+
+          assert (package / "metadata.txt").exists()
+          assert (package / "__init__.py").exists()
+
+          shutil.make_archive(
+              str(temp / "UMEP"),
+              "zip",
+              root_dir=package.parent,
+              base_dir="UMEP",
+          )
+
+          (temp / "reports").mkdir(exist_ok=True)
+
+          print("UMEP package created successfully.")
+          PY
+
+      - name: Bandit security analysis
+        run: |
+          bandit \
+            -r "$RUNNER_TEMP/package/UMEP" \
+            -f json \
+            -o "$RUNNER_TEMP/reports/bandit.json" \
+            --exit-zero
+
+      - name: Detect hardcoded secrets
+        run: |
+          cd "$RUNNER_TEMP/package/UMEP"
+
+          detect-secrets scan \
+            --all-files \
+            --exclude-files 'metadata\.txt' \
+            --exclude-files '\.secrets\.baseline' \
+            . > "$RUNNER_TEMP/reports/secrets.json"
+
+      - name: Flake8 code quality
+        run: |
+          flake8 "$RUNNER_TEMP/package/UMEP" \
+            --max-line-length=120 \
+            --exit-zero \
+            > "$RUNNER_TEMP/reports/flake8.txt"
+
+      - name: File analysis
+        run: |
+          python - <<'PY' > "$RUNNER_TEMP/reports/files.txt"
+          import os
+          import zipfile
+          from pathlib import Path
+
+          archive = Path(os.environ["RUNNER_TEMP"]) / "UMEP.zip"
+
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  if item.is_dir():
+                      continue
+
+                  path = Path(item.filename)
+                  mode = item.external_attr >> 16
+
+                  if mode & 0o111:
+                      print(f"Executable: {path}")
+
+                  if path.suffix.lower() in {
+                      ".exe", ".dll", ".so",
+                      ".bat", ".sh", ".pyc", ".bin"
+                  }:
+                      print(f"Suspicious extension: {path}")
+
+                  if any(p.startswith(".") for p in path.parts):
+                      print(f"Hidden file: {path}")
+          PY
+
+      - name: Evaluate security findings
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from collections import Counter
+
+          reports = Path(os.environ["RUNNER_TEMP"]) / "reports"
+
+          bandit = json.loads(
+              (reports / "bandit.json").read_text()
+          )
+
+          secrets = json.loads(
+              (reports / "secrets.json").read_text()
+          )
+
+          if bandit.get("errors"):
+              raise RuntimeError("Bandit reported scan errors")
+
+          findings = bandit["results"]
+
+          rules = Counter(
+              issue["test_id"] for issue in findings
+          )
+
+          secret_count = sum(
+              len(items)
+              for filename, items in secrets["results"].items()
+              if not filename.endswith(
+                  (".pyc", ".pyo", ".so", ".dll", ".exe")
+              )
+          )
+
+          summary = [
+              "## UMEP Security Validation",
+              "",
+              f"- Bandit findings: {len(findings)}",
+              f"- Potential secrets: {secret_count}",
+              "",
+              "### Bandit findings by rule",
+              "",
+              "| Rule | Findings |",
+              "|---|---:|",
+          ]
+
+          for rule, count in rules.most_common():
+              summary.append(f"| {rule} | {count} |")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(summary) + "\n")
+
+          print("\n".join(summary))
+
+          if findings or secret_count:
+              print("::error::Security findings require review")
+              raise SystemExit(1)
+          PY
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMEP-security-reports
+          path: ${{ runner.temp }}/reports/
+          retention-days: 7
+
+      - name: Upload scanned plugin ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMEP-plugin
+          path: ${{ runner.temp }}/UMEP.zip
+          retention-days: 7
