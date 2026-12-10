@@ -151,14 +151,14 @@ def setup_parameter_creator(self, dlg, db_dict, db_path):
 
             params = list(param_info_dict[table_name]["param"].keys())
 
-            try:
-                for idx in range(len(params)):
-                    Oc = getattr(dlg, f"textBrowser_" + str(idx))
-                    Nc = getattr(dlg, f"textEdit_Edit_" + str(idx))
-                    param_sel = base_parameter[Oc.toPlainText()]
-                    Nc.setValue(str(round(param_sel.item(), 3)))
-            except:
-                pass
+        # try:
+            for idx in range(len(params)):
+                Oc = getattr(dlg, f"textBrowser_" + str(idx))
+                Nc = getattr(dlg, f"textEdit_Edit_" + str(idx))
+                param_sel = base_parameter[Oc.toPlainText()]
+                Nc.setValue(str(round(param_sel.item(), 3)))
+        # except:
+            pass
 
             ref_id = base_parameter["Ref"]
             ref_index = db_dict["References"].loc[ref_id, "authorYear"].item()

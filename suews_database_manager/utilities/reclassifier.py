@@ -83,19 +83,38 @@ def setup_reclassifier(self, dlg, db_dict):
             Nc.setEnabled(True)
             vars()[f"dlg.comboBoxNew{idx}"] = Nc
 
+    # def layer_changed():
+
+    #     try:
+    #         layer = self.layerComboManagerPoint.currentLayer()
+    #         att_list = list(layer.attributeAliases())
+    #         dlg.comboBoxField.clear()
+    #         dlg.comboBoxField.setEnabled(True)
+    #         dlg.comboBoxField.addItems(att_list)
+    #         dlg.comboBoxField.setCurrentIndex(0)
+
+    #         field_changed()
+    #     except:
+    #         pass
+
     def layer_changed():
 
-        try:
-            layer = self.layerComboManagerPoint.currentLayer()
-            att_list = list(layer.attributeAliases())
-            dlg.comboBoxField.clear()
-            dlg.comboBoxField.setEnabled(True)
-            dlg.comboBoxField.addItems(att_list)
-            dlg.comboBoxField.setCurrentIndex(0)
+        layer = self.layerComboManagerPoint.currentLayer()
 
+        dlg.comboBoxField.clear()
+
+        if layer is None:
+            dlg.comboBoxField.setEnabled(False)
+            return
+
+        att_list = list(layer.attributeAliases())
+
+        dlg.comboBoxField.setEnabled(True)
+        dlg.comboBoxField.addItems(att_list)
+
+        if att_list:
+            dlg.comboBoxField.setCurrentIndex(0)
             field_changed()
-        except:
-            pass
 
     # def typology_info():
     #     typology_str = dlg.comboBoxType.currentText()

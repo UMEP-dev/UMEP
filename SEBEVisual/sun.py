@@ -68,10 +68,21 @@ import matplotlib
 
 matplotlib.use("QtAgg")
 
+import logging
+
 try:
     from .tools.GLWidget import VisWidget
-except:
-    pass
+except (ImportError, NameError) as e:
+    VisWidget = None
+    logging.getLogger(__name__).warning(
+        "SEBE Visualisation unavailable: %s", e
+    )
+
+# try:
+#     from .tools.GLWidget import VisWidget
+# except ImportError:
+#     VisWidget = None
+
 # from .rectangleAreaTool import RectangleAreaTool
 
 
@@ -872,11 +883,15 @@ class Visual:
 
     def redraw_colorbar(self):
         # delete old colorbar:
-        try:
+        # try:
+        #     self.visDlg.layoutBar.removeWidget(self.colorbar)
+        #     self.colorbar.deleteLater()
+        # except:
+        #     pass
+        if hasattr(self, "colorbar") and self.colorbar is not None:
             self.visDlg.layoutBar.removeWidget(self.colorbar)
             self.colorbar.deleteLater()
-        except:
-            pass
+            self.colorbar = None
         # add new color bar:
         self.figure = Figure(figsize=(1, 10), facecolor="white")
         self.colorbar = FigureCanvas(self.figure)

@@ -42,11 +42,12 @@ from qgis.PyQt.QtCore import QSettings, QTranslator, qVersion, QCoreApplication
 from builtins import object
 from builtins import range
 from builtins import str
-try:
-    from future import standard_library
-    standard_library.install_aliases()
-except ImportError:
-    pass
+import logging
+# try:
+#     from future import standard_library
+#     standard_library.install_aliases()
+# except ImportError:
+#     pass
 # from .suewssimpleworker import Worker
 # from ..suewsmodel import suewstask
 
@@ -520,8 +521,14 @@ class SuewsSimple(object):
         # Response to issue #617
         try:
             shutil.rmtree(self.model_dir + "/Output")
-        except:
-            pass
+        except FileNotFoundError:
+            logging.getLogger(__name__).debug(
+                "Output directory does not exist."
+            )
+        except OSError as e:
+            logging.getLogger(__name__).warning(
+                "Could not remove Output directory: %s", e
+    )
 
         # Getting values from GUI
         YYYY = self.dlg.lineEdit_YYYY.text()

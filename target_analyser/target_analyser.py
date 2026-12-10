@@ -65,8 +65,8 @@ from osgeo.gdalconst import *
 try:
     # from target_py import Target
     from target_py.ui.utils import read_config
-except:
-    pass
+except ImportError:
+    read_config = None
 
 
 class TARGETAnalyser:

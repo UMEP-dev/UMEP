@@ -25,11 +25,9 @@ import math as math
 # from matplotlib.patches import Circle
 
 # import copy as copy
-try:
-    import scipy.ndimage.interpolation as scnd
-    from scipy.optimize import fsolve
-except:
-    pass
+import scipy.ndimage.interpolation as scnd
+from scipy.optimize import fsolve
+
 from osgeo import gdal
 from osgeo.gdalconst import *
 from ..Utilities import RoughnessCalcFunctionV2 as rg

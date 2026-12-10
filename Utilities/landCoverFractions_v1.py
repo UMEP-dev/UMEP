@@ -18,8 +18,8 @@ import numpy as np
 
 try:
     import scipy.ndimage.interpolation as sc
-except:
-    pass
+except ImportError:
+    sc = None
 # import PIL
 # import matplotlib.pylab as plt
 

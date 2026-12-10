@@ -12,13 +12,10 @@ from builtins import range
 from datetime import datetime, timedelta
 import math
 import datetime
-
-try:
-    import pandas as pd
-    from netCDF4 import Dataset, date2num, num2date
-    import numpy as np
-except:
-    pass  # Suppress warnings at QGIS loading time, but an error is shown later to make up for it
+import numpy as np
+import pandas as pd
+from netCDF4 import Dataset, date2num, num2date
+    
 
 # Get Tdata from the new data set.
 

@@ -408,13 +408,13 @@ def horizontal_aggregation(surface_code, roofwall, db_dict, no_rho=False):
 
     # Check for how many layers present in the surface
     for layer in range(1, 6):
-        try:
-            mat = db_dict["Spartacus Material"].loc[
-                surface[f"{roofwall}{layer}Material"]
-            ]
-            horizontal_layers_list.append(layer)
-        except:
-            pass
+        # try:
+        mat = db_dict["Spartacus Material"].loc[
+            surface[f"{roofwall}{layer}Material"]
+        ]
+        horizontal_layers_list.append(layer)
+        # except:
+        #     pass
 
     layer1 = horizontal_layers_list[: insulation - 1]
     layer2 = insulation

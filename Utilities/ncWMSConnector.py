@@ -6,14 +6,16 @@ from datetime import timedelta as td
 import tempfile
 import shutil
 
+
+import pandas as pd
+import numpy as np
+import netCDF4 as nc4
+
 try:
-    import pandas as pd
-    import numpy as np
-    import netCDF4 as nc4
     from requests.auth import HTTPDigestAuth
     import requests
-except:
-    pass
+except ImportError:
+    HTTPDigestAuth = None
 
 from collections import OrderedDict
 import os
@@ -348,20 +350,20 @@ class NCWMS_Connector(object):
             outVar = new_data.createVariable(
                 v_name, varin.dtype, varin.dimensions
             )
-            try:
-                if v_name == "time":
-                    # Replace seconds with hours (if seconds) to save data
-                    outVar.units = varin.units.replace("seconds", "hours")
-                else:
-                    outVar.units = varin.units
-            except:
-                pass
-            try:
-                outVar.setncatts(
-                    {k: varin.getncattr(k) for k in varin.ncattrs()}
-                )
-            except:
-                pass
+        # try:
+            if v_name == "time":
+                # Replace seconds with hours (if seconds) to save data
+                outVar.units = varin.units.replace("seconds", "hours")
+            else:
+                outVar.units = varin.units
+        # except:
+            # pass
+        # try:
+            outVar.setncatts(
+                {k: varin.getncattr(k) for k in varin.ncattrs()}
+            )
+        # except:
+            # pass
 
             # Perform time-averaging and add data to new file
             # TODO: Support user-defined choice of averaging method

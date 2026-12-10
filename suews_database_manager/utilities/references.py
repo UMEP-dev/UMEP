@@ -25,37 +25,58 @@ def setup_ref_manager(self, dlg, db_dict, db_path):
         dlg.comboBoxRef.addItems(sorted(db_dict["References"]["authorYear"]))
         dlg.comboBoxRef.setCurrentIndex(-1)
 
+    # def ref_changed():
+    #     dlg.textBrowserRef.clear()
+    #     try:
+    #         ID = db_dict["References"][
+    #             db_dict["References"]["authorYear"]
+    #             == dlg.comboBoxRef.currentText()
+    #         ].index.item()
+    #         dlg.textBrowserRef.setText(
+    #             "<b>Author: "
+    #             + "</b>"
+    #             + str(db_dict["References"].loc[ID, "Author"])
+    #             + "<br><br><b>"
+    #             + "Year: "
+    #             + "</b> "
+    #             + str(db_dict["References"].loc[ID, "Year"])
+    #             + "<br><br><b>"
+    #             + "Title: "
+    #             + "</b> "
+    #             + str(db_dict["References"].loc[ID, "Title"])
+    #             + "<br><br><b>"
+    #             + "Journal: "
+    #             + "</b>"
+    #             + str(db_dict["References"].loc[ID, "Journal"])
+    #             + "<br><br><b>"
+    #             + "DOI: "
+    #             + "</b>"
+    #             + str(db_dict["References"].loc[ID, "DOI"])
+    #             + "<br><br><b>"
+    #         )
+    #     except:
+    #         pass
     def ref_changed():
         dlg.textBrowserRef.clear()
-        try:
-            ID = db_dict["References"][
-                db_dict["References"]["authorYear"]
-                == dlg.comboBoxRef.currentText()
-            ].index.item()
-            dlg.textBrowserRef.setText(
-                "<b>Author: "
-                + "</b>"
-                + str(db_dict["References"].loc[ID, "Author"])
-                + "<br><br><b>"
-                + "Year: "
-                + "</b> "
-                + str(db_dict["References"].loc[ID, "Year"])
-                + "<br><br><b>"
-                + "Title: "
-                + "</b> "
-                + str(db_dict["References"].loc[ID, "Title"])
-                + "<br><br><b>"
-                + "Journal: "
-                + "</b>"
-                + str(db_dict["References"].loc[ID, "Journal"])
-                + "<br><br><b>"
-                + "DOI: "
-                + "</b>"
-                + str(db_dict["References"].loc[ID, "DOI"])
-                + "<br><br><b>"
-            )
-        except:
-            pass
+
+        refs = db_dict["References"]
+
+        matches = refs[
+            refs["authorYear"] == dlg.comboBoxRef.currentText()
+        ]
+
+        if len(matches) != 1:
+            return
+
+        ref = matches.iloc[0]
+
+        dlg.textBrowserRef.setText(
+            f"<b>Author:</b> {ref['Author']}<br><br>"
+            f"<b>Year:</b> {ref['Year']}<br><br>"
+            f"<b>Title:</b> {ref['Title']}<br><br>"
+            f"<b>Journal:</b> {ref['Journal']}<br><br>"
+            f"<b>DOI:</b> {ref['DOI']}<br><br>"
+        )
 
     def check_reference():
 

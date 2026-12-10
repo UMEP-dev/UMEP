@@ -8,12 +8,13 @@ import f90nml
 # import f90nml
 try:
     import xarray as xr
-    from matplotlib import colors
-    import pandas as pd
-    import matplotlib.pyplot as plt
-    from matplotlib.backends.backend_pdf import PdfPages
-except:
-    pass
+except ImportError:
+    xr = None
+from matplotlib import colors
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+
 
 
 # read SUEWS output results as an xarray.DataArray

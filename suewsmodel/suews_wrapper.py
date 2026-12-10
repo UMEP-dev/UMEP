@@ -6,10 +6,6 @@ __author__ = "xlinfr"
 
 
 def wrapper(pathtoplugin, plotornot, filecode):
-    try:
-        pass
-    except:
-        pass
     from pathlib import Path
     from . import suewsdataprocessing
     from . import suewsplotting
