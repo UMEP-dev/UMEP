@@ -1,19 +1,37 @@
+# import logging
+
+# try:
+#     import OpenGL.GL as gl
+#     from OpenGL.GLU import gluPerspective, gluLookAt
+# except:
+#     pass
+# from qgis.PyQt import QtGui
+# from qgis.PyQt import QtCore
+
+# try:  # for QGIS3 TODO FInd a way for QGIS4
+#     from PyQt5.QtOpenGL import *
+# except:
+#     pass
+# import numpy as np  # only for testing with test data arrays
+# from matplotlib import cm  # used to get "viridis"-colormap
+
 import logging
 
-try:
-    import OpenGL.GL as gl
-    from OpenGL.GLU import gluPerspective, gluLookAt
-except:
-    pass
-from qgis.PyQt import QtGui
-from qgis.PyQt import QtCore
+from qgis.PyQt import QtGui, QtCore
 
-try:  # for QGIS3 TODO FInd a way for QGIS4
-    from PyQt5.QtOpenGL import *
-except:
-    pass
-import numpy as np  # only for testing with test data arrays
-from matplotlib import cm  # used to get "viridis"-colormap
+if QtCore.QT_VERSION_STR.startswith("6."):
+    raise ImportError(
+        "SEBE Visualisation does not yet support Qt6."
+    )
+
+from qgis.PyQt.QtOpenGL import QGLWidget
+
+import OpenGL.GL as gl
+from OpenGL.GLU import gluPerspective, gluLookAt
+
+import numpy as np
+from matplotlib import cm
+
 
 
 class VisWidget(QGLWidget):
