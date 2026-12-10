@@ -3,7 +3,7 @@
 from __future__ import print_function
 import numpy as np
 import os
-from ..Utilities import f90nml
+import f90nml
 
 # import f90nml
 try:

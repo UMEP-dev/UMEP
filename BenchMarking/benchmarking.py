@@ -29,7 +29,7 @@ from qgis.PyQt.QtWidgets import QAction, QFileDialog, QMessageBox
 from qgis.PyQt.QtGui import QIcon
 from .benchmarking_dialog import BenchMarkingDialog
 import os.path
-from ..Utilities import f90nml
+import f90nml
 
 from . import Benchmark_SUEWS as bss
 import numpy as np

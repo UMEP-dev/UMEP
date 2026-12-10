@@ -8,7 +8,7 @@ except:
 import os
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from ..Utilities import f90nml
+import f90nml
 
 
 # read in SUEWS output

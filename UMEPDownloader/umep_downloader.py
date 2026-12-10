@@ -78,12 +78,7 @@ except ImportError as exc:
 # from . import resources
 # Import the code for the dialog
 # import osr
-try:
-    # Assuming in UMEP folder strcuture, so get f90nml from Utilities
-    from ..Utilities import f90nml
-except:
-    # If not present, assume plugin is standalone and has its own f90nml
-    import f90nml
+import f90nml
 
 
 def getLayerMetadata(baseURL, layer_name):

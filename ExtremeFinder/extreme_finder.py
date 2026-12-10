@@ -30,7 +30,7 @@ from qgis.PyQt.QtGui import QIcon
 from .extreme_finder_dialog import ExtremeFinderDialog
 import os.path
 import webbrowser
-from ..Utilities import f90nml
+import f90nml
 from .HeatWave.findHW import *
 from .HeatWave.plotHW import plotHW
 from qgis.PyQt.QtCore import QDate

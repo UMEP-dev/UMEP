@@ -24,7 +24,7 @@
 from __future__ import absolute_import
 from pathlib import Path
 from ..suewsmodel import suews_wrapper
-from ..Utilities import f90nml
+import f90nml
 import webbrowser
 import sys
 import shutil

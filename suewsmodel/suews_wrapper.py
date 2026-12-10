@@ -13,7 +13,7 @@ def wrapper(pathtoplugin, plotornot, filecode):
     from pathlib import Path
     from . import suewsdataprocessing
     from . import suewsplotting
-    from ..Utilities import f90nml
+    import f90nml
     import sys
 
     sys.path.append(pathtoplugin)

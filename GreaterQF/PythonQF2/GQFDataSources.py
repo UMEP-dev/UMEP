@@ -1,10 +1,8 @@
 import os
 from datetime import datetime as dt
 
-try:
-    import f90nml as nml
-except:
-    from ...Utilities import f90nml as nml
+import f90nml as nml
+
 try:
     import numpy as np
 except:

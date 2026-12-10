@@ -31,7 +31,7 @@ import os.path
 import shutil
 import numpy as np
 from ..Utilities.misc import get_resolution_from_umep_forcing
-from ..Utilities import f90nml
+import f90nml
 from ..suews_prepare_database.Utilities.db_functions import leaf_cycle_dict
 from ..suewsmodel import suews_wrapper
 from .suews_simple_dialog import SuewsSimpleDialog
