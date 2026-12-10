@@ -593,27 +593,27 @@ def ss_calc_gridlayout(
                     "wall_specular_frac": {"value": 0.0},
                 }
 
-                try:
-                    layer["alb"]["ref"] = {
-                        "desc": db_dict["Spartacus Material"].loc[
-                            spartacus_sel[f"{surface[0]}1Material"],
-                            "nameOrigin",
-                        ],
-                        "ID": str(spartacus_sel[f"{surface[0]}1Material"]),
-                        "DOI": zenodo,
-                    }
+                # try:
+                layer["alb"]["ref"] = {
+                    "desc": db_dict["Spartacus Material"].loc[
+                        spartacus_sel[f"{surface[0]}1Material"],
+                        "nameOrigin",
+                    ],
+                    "ID": str(spartacus_sel[f"{surface[0]}1Material"]),
+                    "DOI": zenodo,
+                }
 
-                    layer["emis"]["ref"] = {
-                        "desc": db_dict["Spartacus Material"].loc[
-                            spartacus_sel[f"{surface[0]}1Material"],
-                            "nameOrigin",
-                        ],
-                        "ID": str(spartacus_sel[f"{surface[0]}1Material"]),
-                        "DOI": zenodo,
-                    }
+                layer["emis"]["ref"] = {
+                    "desc": db_dict["Spartacus Material"].loc[
+                        spartacus_sel[f"{surface[0]}1Material"],
+                        "nameOrigin",
+                    ],
+                    "ID": str(spartacus_sel[f"{surface[0]}1Material"]),
+                    "DOI": zenodo,
+                }
 
-                except:
-                    pass
+                # except:
+                #     pass
 
                 ss_list.append(layer)
             vertical_layers[surface + "s"] = ss_list

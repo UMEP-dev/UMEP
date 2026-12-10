@@ -312,7 +312,7 @@ def setup_profile_creator(self, dlg, db_dict, db_path):
             try:
                 plotValues.append(float(prof_sel_dict[str(Tb.toPlainText())]))
             except:
-                pass
+                print("Plot problems")
 
         # Plot the profile
 

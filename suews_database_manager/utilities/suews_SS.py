@@ -53,66 +53,66 @@ def setup_SUEWS_SS_creator(self, dlg, db_dict, db_path):
                 mat_boxes.clear
 
     def print_table(dlg, idx, rw):
-        try:
-            # Print texts for selected material in textBrowser for selected layer
-            Tb = getattr(dlg, "textBrowser_" + rw + str(idx))  # Textbrowser
-            mat_cbox = getattr(
-                dlg, "comboBox_" + rw + str(idx)
-            )  # Material combobox
-            material = mat_cbox.currentText()  # Selected material
-            mat_boxes = getattr(dlg, f"lineEdit_{rw}m_{str(idx)}", None)
+        # try:
+        # Print texts for selected material in textBrowser for selected layer
+        Tb = getattr(dlg, "textBrowser_" + rw + str(idx))  # Textbrowser
+        mat_cbox = getattr(
+            dlg, "comboBox_" + rw + str(idx)
+        )  # Material combobox
+        material = mat_cbox.currentText()  # Selected material
+        mat_boxes = getattr(dlg, f"lineEdit_{rw}m_{str(idx)}", None)
 
-            if material != "None":
+        if material != "None":
 
-                # Set correct table from db
-                mat_table = db_dict["Spartacus Material"]
-                # Slice correct material from table
-                material_sel = mat_table[mat_table["nameOrigin"] == material]
+            # Set correct table from db
+            mat_table = db_dict["Spartacus Material"]
+            # Slice correct material from table
+            material_sel = mat_table[mat_table["nameOrigin"] == material]
 
-                if idx == 1:
-                    Tb.setText(  # Write texts of the selected material in the textbrowser
-                        "Albedo: "
-                        + str(material_sel["Albedo"].item())
-                        + "\n"
-                        + "Emissivity: "
-                        + str(material_sel["Emissivity"].item())
-                        + "\n"
-                        + "Thermal Conductivity: "
-                        + str(material_sel["Thermal Conductivity"].item())
-                        + "\n"
-                        + "Specific Heat Capacity: "
-                        + str(material_sel["Specific Heat"].item())
-                        + "\n"
-                        + "Density:  "
-                        + str(material_sel["Density"].item())
-                        + "\n"
-                    )
-                else:
-                    Tb.setText(  # Write texts of the selected material in the textbrowser
-                        "Thermal Conductivity: "
-                        + str(material_sel["Thermal Conductivity"].item())
-                        + "\n"
-                        + "Specific Heat Capacity: "
-                        + str(material_sel["Specific Heat"].item())
-                        + "\n"
-                        + "Density:  "
-                        + str(material_sel["Density"].item())
-                        + "\n"
-                    )
-
-                mat_boxes.setText(material_sel["Material Type"].item())
-                # activate frames of following layer.
-                if idx < 5:
-                    frame_plus = getattr(dlg, f"frame_{rw}{str(idx+1)}")
-                    frame_plus.setEnabled(True)
+            if idx == 1:
+                Tb.setText(  # Write texts of the selected material in the textbrowser
+                    "Albedo: "
+                    + str(material_sel["Albedo"].item())
+                    + "\n"
+                    + "Emissivity: "
+                    + str(material_sel["Emissivity"].item())
+                    + "\n"
+                    + "Thermal Conductivity: "
+                    + str(material_sel["Thermal Conductivity"].item())
+                    + "\n"
+                    + "Specific Heat Capacity: "
+                    + str(material_sel["Specific Heat"].item())
+                    + "\n"
+                    + "Density:  "
+                    + str(material_sel["Density"].item())
+                    + "\n"
+                )
             else:
-                # if material set to None, just clean the text Browser
-                Tb.setText("")
-                if idx < 5:
-                    frame_plus = getattr(dlg, f"frame_{rw}{str(idx+1)}")
-                    frame_plus.setEnabled(False)
-        except:
-            pass
+                Tb.setText(  # Write texts of the selected material in the textbrowser
+                    "Thermal Conductivity: "
+                    + str(material_sel["Thermal Conductivity"].item())
+                    + "\n"
+                    + "Specific Heat Capacity: "
+                    + str(material_sel["Specific Heat"].item())
+                    + "\n"
+                    + "Density:  "
+                    + str(material_sel["Density"].item())
+                    + "\n"
+                )
+
+            mat_boxes.setText(material_sel["Material Type"].item())
+            # activate frames of following layer.
+            if idx < 5:
+                frame_plus = getattr(dlg, f"frame_{rw}{str(idx+1)}")
+                frame_plus.setEnabled(True)
+        else:
+            # if material set to None, just clean the text Browser
+            Tb.setText("")
+            if idx < 5:
+                frame_plus = getattr(dlg, f"frame_{rw}{str(idx+1)}")
+                frame_plus.setEnabled(False)
+        # except:
+        #     pass
 
     def show_insulation_message(dlg, layer):
         msg_box = QMessageBox(dlg)

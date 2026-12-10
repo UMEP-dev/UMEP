@@ -1257,13 +1257,13 @@ class SUEWSPrepareDatabase(object):
                     "Water use (automatic)",
                     "Water use (automatic)",
                 ]:
-                    try:
-                        settings_dict[var] = gui_lookup_dict[lu][
-                            settings_dict[var]
-                        ]
-                        break
-                    except:
-                        pass
+                    # try:
+                    settings_dict[var] = gui_lookup_dict[lu][
+                        settings_dict[var]
+                    ]
+                    break
+                    # except:
+                        # pass
 
         # Vectorize country_conv_dict creation
         country_conv_dict = (
