@@ -17,7 +17,7 @@
 import numpy as np
 
 try:
-import scipy.ndimage.interpolation as sc
+    import scipy.ndimage.interpolation as sc
 except ImportError:
     sc = None
 # import PIL

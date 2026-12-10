@@ -283,49 +283,94 @@ def setup_landcover_creator(self, dlg, db_dict, db_path):
 
     def LAIEq_changed():
 
-        # Check if the surface is one of the specified types
         surface = dlg.comboBoxSurface.currentText()
 
-        if surface in ["Grass", "Deciduous Tree", "Evergreen Tree"]:
+        if surface not in ["Grass", "Deciduous Tree", "Evergreen Tree"]:
+            return
 
-            try:
-                # Clear and filter Leaf Area Index combo box based on LAIEq
-                current_LAIEq = int(dlg.comboBoxProfileType.currentText())
+        try:
+            current_LAIEq = int(dlg.comboBoxProfileType.currentText())
+        except ValueError:
+            return
 
-                for type_to_check in ["Leaf Area Index", "Leaf Growth Power"]:
-                    for j in range(21):
-                        Tb = getattr(dlg, f"textBrowser_{j}", None)
-                        if Tb and Tb.toPlainText() == type_to_check:
-                            Cb = getattr(dlg, f"comboBox_{j}", None)
-                            Cb.clear()  # Clear previous items
+        for type_to_check in ["Leaf Area Index", "Leaf Growth Power"]:
+            for j in range(21):
+                Tb = getattr(dlg, f"textBrowser_{j}", None)
 
-                            # Get filtered LAI values based on current LAIEq
-                            filtered_LAI = db_dict[type_to_check][
-                                (
-                                    db_dict[type_to_check]["LAIEq"]
-                                    == current_LAIEq
-                                )
-                                & (
-                                    db_dict[type_to_check]["Surface"]
-                                    == surface
-                                )
-                            ]
-                            LAIList = list(filtered_LAI["nameOrigin"])
-                            formatted_list = [
-                                f"{k + 1}: {value}"
-                                for k, value in enumerate(LAIList)
-                            ]
-                            Cb.addItems(formatted_list)  # Add filtered items
+                if Tb is not None and Tb.toPlainText() == type_to_check:
+                    Cb = getattr(dlg, f"comboBox_{j}", None)
 
-                            getattr(
-                                dlg, f"comboBox_{j}"
-                            ).currentIndexChanged.connect(
-                                lambda _, idx=j: print_table(idx)
-                            )
+                    if Cb is None:
+                        continue
 
-                            break  # Exit after processing the current type
-            except:
-                pass
+                    Cb.clear()
+
+                    # Get filtered LAI values based on current LAIEq
+                    filtered_LAI = db_dict[type_to_check][
+                        (db_dict[type_to_check]["LAIEq"] == current_LAIEq)
+                        & (db_dict[type_to_check]["Surface"] == surface)
+                    ]
+
+                    LAIList = list(filtered_LAI["nameOrigin"])
+
+                    formatted_list = [
+                        f"{k + 1}: {value}"
+                        for k, value in enumerate(LAIList)
+                    ]
+
+                    Cb.addItems(formatted_list)
+
+                    Cb.currentIndexChanged.connect(
+                        lambda _, idx=j: print_table(idx)
+                    )
+
+                    break
+
+    # def LAIEq_changed():
+
+    #     # Check if the surface is one of the specified types
+    #     surface = dlg.comboBoxSurface.currentText()
+
+    #     if surface in ["Grass", "Deciduous Tree", "Evergreen Tree"]:
+
+    #         try:
+    #             # Clear and filter Leaf Area Index combo box based on LAIEq
+    #             current_LAIEq = int(dlg.comboBoxProfileType.currentText())
+
+    #             for type_to_check in ["Leaf Area Index", "Leaf Growth Power"]:
+    #                 for j in range(21):
+    #                     Tb = getattr(dlg, f"textBrowser_{j}", None)
+    #                     if Tb and Tb.toPlainText() == type_to_check:
+    #                         Cb = getattr(dlg, f"comboBox_{j}", None)
+    #                         Cb.clear()  # Clear previous items
+
+    #                         # Get filtered LAI values based on current LAIEq
+    #                         filtered_LAI = db_dict[type_to_check][
+    #                             (
+    #                                 db_dict[type_to_check]["LAIEq"]
+    #                                 == current_LAIEq
+    #                             )
+    #                             & (
+    #                                 db_dict[type_to_check]["Surface"]
+    #                                 == surface
+    #                             )
+    #                         ]
+    #                         LAIList = list(filtered_LAI["nameOrigin"])
+    #                         formatted_list = [
+    #                             f"{k + 1}: {value}"
+    #                             for k, value in enumerate(LAIList)
+    #                         ]
+    #                         Cb.addItems(formatted_list)  # Add filtered items
+
+    #                         getattr(
+    #                             dlg, f"comboBox_{j}"
+    #                         ).currentIndexChanged.connect(
+    #                             lambda _, idx=j: print_table(idx)
+    #                         )
+
+    #                         break  # Exit after processing the current type
+    #         except:
+    #             pass
 
     def print_table(idx):
         # Check if a base typology is selected

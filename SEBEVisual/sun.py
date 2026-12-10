@@ -883,11 +883,15 @@ class Visual:
 
     def redraw_colorbar(self):
         # delete old colorbar:
-        try:
+        # try:
+        #     self.visDlg.layoutBar.removeWidget(self.colorbar)
+        #     self.colorbar.deleteLater()
+        # except:
+        #     pass
+        if hasattr(self, "colorbar") and self.colorbar is not None:
             self.visDlg.layoutBar.removeWidget(self.colorbar)
             self.colorbar.deleteLater()
-        except:
-            pass
+            self.colorbar = None
         # add new color bar:
         self.figure = Figure(figsize=(1, 10), facecolor="white")
         self.colorbar = FigureCanvas(self.figure)

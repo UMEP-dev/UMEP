@@ -270,6 +270,31 @@ class suews_database_manager:
         # To readthedocs?
         webbrowser.open_new_tab(url)
 
+    # def closePlugin(self):
+    #     if (
+    #         QMessageBox.question(
+    #             None,
+    #             "Updating database",
+    #             "Do you want to update your database with any changes made? \r\n"
+    #             "Also, consider to export your database and submit to the UMEP repo. \r\n"
+    #             "See help for more info.",
+    #             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+    #         )
+    #         == QMessageBox.StandardButton.No
+    #     ):
+    #         try:
+    #             shutil.copy(self.db_pathCopy, self.db_path)
+    #             os.remove(self.db_pathCopy)
+    #         except:
+    #             pass
+    #     else:
+    #         try:
+    #             os.remove(self.db_pathCopy)
+    #         except:
+    #             pass
+
+    #     self.dlg.close()
+
     def closePlugin(self):
         if (
             QMessageBox.question(
@@ -285,13 +310,23 @@ class suews_database_manager:
             try:
                 shutil.copy(self.db_pathCopy, self.db_path)
                 os.remove(self.db_pathCopy)
-            except:
-                pass
+            except OSError as e:
+                QMessageBox.warning(
+                    self.dlg,
+                    "Database error",
+                    f"Could not restore the database:\n{e}"
+                )
+                return
         else:
             try:
                 os.remove(self.db_pathCopy)
-            except:
-                pass
+            except OSError as e:
+                QMessageBox.warning(
+                    self.dlg,
+                    "Database error",
+                    f"Could not remove the temporary database:\n{e}"
+                )
+                return
 
         self.dlg.close()
 

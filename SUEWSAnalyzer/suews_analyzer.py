@@ -1030,9 +1030,12 @@ class SUEWSAnalyzer(object):
         del src_data
 
     def variable_changed(self):
+        # variable = self.dlg.comboBox_POIVariable.currentText()
+        # try:
+        #     description = params_dict[variable]["description"]
+        #     self.dlg.comboBox_POIVariable.setToolTip(description)
+        # except:
+        #     pass
         variable = self.dlg.comboBox_POIVariable.currentText()
-        try:
-            description = params_dict[variable]["description"]
-            self.dlg.comboBox_POIVariable.setToolTip(description)
-        except:
-            pass
+        description = params_dict.get(variable, {}).get("description", "")
+        self.dlg.comboBox_POIVariable.setToolTip(description)

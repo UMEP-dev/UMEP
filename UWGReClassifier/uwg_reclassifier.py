@@ -261,60 +261,121 @@ class uwg_reclassifier(object):
             self.dlg.__init__()
 
     def layer_changed(self):
-        try:
-            vector_cbox = self.dlg.comboBoxVector
-            att_list = list(vector_cbox.currentLayer().attributeAliases())
-            self.dlg.comboBoxField.clear()
+        vector_cbox = self.dlg.comboBoxVector
+        layer = vector_cbox.currentLayer()
+
+        self.dlg.comboBoxField.clear()
+
+        if layer is not None:
+            att_list = list(layer.attributeAliases())
             self.dlg.comboBoxField.addItems(att_list)
-            self.dlg.comboBoxField.setCurrentIndex(0)
 
-        except:
-            pass
+            if att_list:
+                self.dlg.comboBoxField.setCurrentIndex(0)
+        # try:
+        #     vector_cbox = self.dlg.comboBoxVector
+        #     att_list = list(vector_cbox.currentLayer().attributeAliases())
+        #     self.dlg.comboBoxField.clear()
+        #     self.dlg.comboBoxField.addItems(att_list)
+        #     self.dlg.comboBoxField.setCurrentIndex(0)
+        # except:
+        #     pass
 
+    # def attribute_changed(self):
+
+    #     layer = self.dlg.comboBoxVector.currentLayer()
+
+    #     try:
+    #         att_column = self.dlg.comboBoxField.currentText()
+    #         att_list = []
+
+    #         for fieldName in layer.fields():
+    #             att_list.append(fieldName.name())
+    #         att_index = att_list.index(att_column)
+
+    #         unique_values = list(layer.uniqueValues(att_index))
+    #         # unique_values = ([str(x) for x in unique_values])
+    #         print(unique_values)
+    #         for i in range(0, 21):
+    #             # Oc == Old Class
+    #             Oc = getattr(self.dlg, f"lineEdit_{i}")
+    #             Oc.clear()
+    #             Oc.setDisabled(True)
+    #             # Nc == New Class
+    #             Nc = getattr(self.dlg, f"comboBoxNew_{i}")
+    #             Nc.setCurrentIndex(-1)
+    #             Nc.setDisabled(True)
+    #             # Pr == Period
+    #             Pr = getattr(self.dlg, f"comboBoxpPeriod_{i}")
+    #             Pr.setCurrentIndex(-1)
+    #             Pr.setDisabled(True)
+
+    #         # Add Items to left side Comboboxes and enable right side comboboxes
+    #         for i in range(len(unique_values)):
+    #             Oc = getattr(self.dlg, f"lineEdit_{i}")
+    #             Oc.clear()
+    #             Oc.setText(unique_values[i])
+    #             # Oc.setCurrentIndex(i)
+    #             Nc = getattr(self.dlg, f"comboBoxNew_{i}")
+    #             Nc.setEnabled(True)
+    #             Nc.setCurrentIndex(0)
+    #             Pr = getattr(self.dlg, f"comboBoxpPeriod_{i}")
+    #             Pr.setCurrentIndex(0)
+    #             Pr.setEnabled(True)
+    #     except:
+    #         pass
     def attribute_changed(self):
 
         layer = self.dlg.comboBoxVector.currentLayer()
+        att_column = self.dlg.comboBoxField.currentText()
 
-        try:
-            att_column = self.dlg.comboBoxField.currentText()
-            att_list = []
+        # Clear and disable all rows
+        for i in range(21):
+            Oc = getattr(self.dlg, f"lineEdit_{i}")
+            Oc.clear()
+            Oc.setDisabled(True)
 
-            for fieldName in layer.fields():
-                att_list.append(fieldName.name())
-            att_index = att_list.index(att_column)
+            Nc = getattr(self.dlg, f"comboBoxNew_{i}")
+            Nc.setCurrentIndex(-1)
+            Nc.setDisabled(True)
 
-            unique_values = list(layer.uniqueValues(att_index))
-            # unique_values = ([str(x) for x in unique_values])
-            print(unique_values)
-            for i in range(0, 21):
-                # Oc == Old Class
-                Oc = getattr(self.dlg, f"lineEdit_{i}")
-                Oc.clear()
-                Oc.setDisabled(True)
-                # Nc == New Class
-                Nc = getattr(self.dlg, f"comboBoxNew_{i}")
-                Nc.setCurrentIndex(-1)
-                Nc.setDisabled(True)
-                # Pr == Period
-                Pr = getattr(self.dlg, f"comboBoxpPeriod_{i}")
-                Pr.setCurrentIndex(-1)
-                Pr.setDisabled(True)
+            Pr = getattr(self.dlg, f"comboBoxpPeriod_{i}")
+            Pr.setCurrentIndex(-1)
+            Pr.setDisabled(True)
 
-            # Add Items to left side Comboboxes and enable right side comboboxes
-            for i in range(len(unique_values)):
-                Oc = getattr(self.dlg, f"lineEdit_{i}")
-                Oc.clear()
-                Oc.setText(unique_values[i])
-                # Oc.setCurrentIndex(i)
-                Nc = getattr(self.dlg, f"comboBoxNew_{i}")
-                Nc.setEnabled(True)
-                Nc.setCurrentIndex(0)
-                Pr = getattr(self.dlg, f"comboBoxpPeriod_{i}")
-                Pr.setCurrentIndex(0)
-                Pr.setEnabled(True)
-        except:
-            pass
+        # Check that a layer and attribute are selected
+        if layer is None or not att_column:
+            return
 
+        att_index = layer.fields().indexFromName(att_column)
+
+        if att_index == -1:
+            return
+
+        unique_values = list(layer.uniqueValues(att_index))
+
+        # Check that the number of classes can be handled
+        if len(unique_values) > 21:
+            QMessageBox.warning(
+                self.dlg,
+                "Too many classes",
+                "The selected attribute contains more than "
+                "21 unique values."
+            )
+            return
+
+        # Populate and enable available rows
+        for i, value in enumerate(unique_values):
+            Oc = getattr(self.dlg, f"lineEdit_{i}")
+            Oc.setText(str(value))
+
+            Nc = getattr(self.dlg, f"comboBoxNew_{i}")
+            Nc.setEnabled(True)
+            Nc.setCurrentIndex(0)
+
+            Pr = getattr(self.dlg, f"comboBoxpPeriod_{i}")
+            Pr.setCurrentIndex(0)
+            Pr.setEnabled(True)
     # def type_info(self):
 
     #     # Create dict or similar to fill this.
