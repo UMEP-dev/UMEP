@@ -5,8 +5,8 @@ from datetime import datetime
 
 try:
     from supy.data_model.schema.publisher import generate_json_schema
-except:
-    pass
+except ImportError:
+    generate_json_schema = None
 
 
 def set_nameOrigin(db_dict):

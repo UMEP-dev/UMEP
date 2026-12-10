@@ -65,8 +65,9 @@ from shutil import rmtree
 try:
     from supy.cmd.validate_config import validate_single_file
     from supy.data_model.schema.publisher import generate_json_schema
-except:
-    pass
+except ImportError:
+    validate_single_file = None
+    generate_json_schema = None
 
 # from .prepare_workertypo import Worker
 import processing

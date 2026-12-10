@@ -12,14 +12,12 @@ import math
 import datetime
 
 # pandas, netCDF4 and numpy might not be shipped with QGIS
-try:
-    import pandas as pd
-    import matplotlib.pyplot as plt
-    from matplotlib.colors import BoundaryNorm
-    import numpy as np
-except:
-    pass  # Suppress warnings at QGIS loading time, but an error is shown later to make up for it
-# rescale color levels
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.colors import BoundaryNorm
+import numpy as np
+
 
 
 def level(minvalue, maxvalue):

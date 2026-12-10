@@ -68,7 +68,6 @@ import yaml
 
 try:
     import matplotlib.pylab as plt
-
     nomatplot = 0
 except ImportError:
     nomatplot = 1

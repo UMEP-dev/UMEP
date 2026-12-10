@@ -68,10 +68,21 @@ import matplotlib
 
 matplotlib.use("QtAgg")
 
+import logging
+
 try:
     from .tools.GLWidget import VisWidget
-except:
-    pass
+except (ImportError, NameError) as e:
+    VisWidget = None
+    logging.getLogger(__name__).warning(
+        "SEBE Visualisation unavailable: %s", e
+    )
+
+# try:
+#     from .tools.GLWidget import VisWidget
+# except ImportError:
+#     VisWidget = None
+
 # from .rectangleAreaTool import RectangleAreaTool
 
 

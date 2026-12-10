@@ -214,8 +214,8 @@ class SUEWSConverter:
     def start_progress(self):
         try:
             from supy.util.converter import convert_to_yaml
-        except:
-            pass
+        except ImportError:
+            convert_to_yaml=None
 
         fromDir = self.dlg.textInput.text()
         toDir = self.dlg.textOutput.text()
