@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 20
 
     steps:
+
+      # --------------------------------------------------
+      # 1. Checkout repository
+      # --------------------------------------------------
       - name: Checkout UMEP
         uses: actions/checkout@v4
 
@@ -26,6 +30,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      # --------------------------------------------------
+      # 2. Install security scanners
+      # --------------------------------------------------
       - name: Install security scanners
         run: |
           python -m pip install \
@@ -33,6 +40,9 @@ jobs:
             detect-secrets \
             flake8
 
+      # --------------------------------------------------
+      # 3. Prepare UMEP plugin package
+      # --------------------------------------------------
       - name: Prepare UMEP package
         run: |
           python - <<'PY'
@@ -59,12 +69,15 @@ jobs:
           ]:
               for filename in files.get(key, "").split():
                   source = Path(filename)
+
                   if not source.is_file():
                       raise FileNotFoundError(filename)
+
                   shutil.copy2(source, package / source.name)
 
           for dirname in files.get("extra_dirs", "").split():
               source = Path(dirname)
+
               if not source.is_dir():
                   raise FileNotFoundError(dirname)
 
@@ -100,6 +113,9 @@ jobs:
           print("UMEP package created successfully.")
           PY
 
+      # --------------------------------------------------
+      # 4. Bandit security analysis
+      # --------------------------------------------------
       - name: Bandit security analysis
         run: |
           bandit \
@@ -108,6 +124,9 @@ jobs:
             -o "$RUNNER_TEMP/reports/bandit.json" \
             --exit-zero
 
+      # --------------------------------------------------
+      # 5. Detect hardcoded secrets
+      # --------------------------------------------------
       - name: Detect hardcoded secrets
         run: |
           cd "$RUNNER_TEMP/package/UMEP"
@@ -118,6 +137,9 @@ jobs:
             --exclude-files '\.secrets\.baseline' \
             . > "$RUNNER_TEMP/reports/secrets.json"
 
+      # --------------------------------------------------
+      # 6. Flake8 code quality (non-blocking)
+      # --------------------------------------------------
       - name: Flake8 code quality
         run: |
           flake8 "$RUNNER_TEMP/package/UMEP" \
@@ -125,6 +147,9 @@ jobs:
             --exit-zero \
             > "$RUNNER_TEMP/reports/flake8.txt"
 
+      # --------------------------------------------------
+      # 7. Suspicious files and permissions
+      # --------------------------------------------------
       - name: File analysis
         run: |
           python - <<'PY' > "$RUNNER_TEMP/reports/files.txt"
@@ -136,6 +161,7 @@ jobs:
 
           with zipfile.ZipFile(archive) as z:
               for item in z.infolist():
+
                   if item.is_dir():
                       continue
 
@@ -155,6 +181,9 @@ jobs:
                       print(f"Hidden file: {path}")
           PY
 
+      # --------------------------------------------------
+      # 8. Evaluate QGIS security findings
+      # --------------------------------------------------
       - name: Evaluate security findings
         run: |
           python - <<'PY'
@@ -173,15 +202,41 @@ jobs:
               (reports / "secrets.json").read_text()
           )
 
+          # Ensure Bandit completed successfully
           if bandit.get("errors"):
+              for error in bandit["errors"]:
+                  print(f"::error::{error}")
+
               raise RuntimeError("Bandit reported scan errors")
 
           findings = bandit["results"]
 
-          rules = Counter(
-              issue["test_id"] for issue in findings
-          )
+          # QGIS non-blocking rules identified in
+          # the initial UMEP security audit.
+          #
+          # Any new or unclassified rule is treated
+          # as potentially blocking until reviewed.
+          nonblocking_rules = {
+              "B101",  # Use of assert
+              "B110",  # Try/except/pass
+              "B112",  # Try/except/continue
+              "B403",  # Pickle import
+              "B404",  # Subprocess import
+              "B405",  # XML library import
+              "B603",  # Subprocess without shell=True
+          }
 
+          blocking_findings = [
+              issue for issue in findings
+              if issue["test_id"] not in nonblocking_rules
+          ]
+
+          nonblocking_findings = [
+              issue for issue in findings
+              if issue["test_id"] in nonblocking_rules
+          ]
+
+          # Count potential secrets
           secret_count = sum(
               len(items)
               for filename, items in secrets["results"].items()
@@ -190,31 +245,138 @@ jobs:
               )
           )
 
+          # Count findings by security rule
+          rules = Counter(
+              issue["test_id"] for issue in findings
+          )
+
+          # Determine predicted validation status
+          passed = not blocking_findings and secret_count == 0
+
+          status = (
+              "PASSED" if passed else "FAILED"
+          )
+
+          # Create GitHub Actions summary
           summary = [
-              "## UMEP Security Validation",
+              "# UMEP QGIS Security Validation",
               "",
-              f"- Bandit findings: {len(findings)}",
-              f"- Potential secrets: {secret_count}",
+              f"## Predicted validation: {status}",
               "",
-              "### Bandit findings by rule",
-              "",
-              "| Rule | Findings |",
+              "| Check | Result |",
               "|---|---:|",
+              f"| Total Bandit findings | {len(findings)} |",
+              f"| Blocking or unclassified findings | {len(blocking_findings)} |",
+              f"| Non-blocking findings | {len(nonblocking_findings)} |",
+              f"| Potential secrets | {secret_count} |",
+              f"| Bandit scan errors | {len(bandit.get('errors', []))} |",
+              "",
+              "## Bandit findings by rule",
+              "",
+              "| Rule | Findings | Classification |",
+              "|---|---:|---|",
           ]
 
           for rule, count in rules.most_common():
-              summary.append(f"| {rule} | {count} |")
 
+              classification = (
+                  "Non-blocking"
+                  if rule in nonblocking_rules
+                  else "Blocking / review required"
+              )
+
+              summary.append(
+                  f"| {rule} | {count} | {classification} |"
+              )
+
+          # List blocking findings
+          if blocking_findings:
+
+              summary.extend([
+                  "",
+                  "## Blocking or unclassified findings",
+                  "",
+                  "| File | Line | Rule |",
+                  "|---|---:|---|",
+              ])
+
+              for issue in blocking_findings:
+
+                  filename = issue["filename"].split("/UMEP/")[-1]
+                  line = issue["line_number"]
+                  rule = issue["test_id"]
+                  message = issue["issue_text"]
+
+                  summary.append(
+                      f"| {filename} | {line} | {rule} |"
+                  )
+
+                  print(
+                      f"::error file={filename},line={line}::"
+                      f"{rule}: {message}"
+                  )
+
+          # Display potential secret locations
+          if secret_count:
+
+              summary.extend([
+                  "",
+                  "## Potential secrets",
+                  "",
+                  "| File | Line | Type |",
+                  "|---|---:|---|",
+              ])
+
+              for filename, items in secrets["results"].items():
+
+                  if filename.endswith(
+                      (".pyc", ".pyo", ".so", ".dll", ".exe")
+                  ):
+                      continue
+
+                  for item in items:
+
+                      line = item["line_number"]
+                      secret_type = item["type"]
+
+                      summary.append(
+                          f"| {filename} | {line} | {secret_type} |"
+                      )
+
+                      print(
+                          f"::error file={filename},line={line}::"
+                          f"Potential secret: {secret_type}"
+                      )
+
+          summary.extend([
+              "",
+              "## Reference",
+              "",
+              "[Official QGIS Security Rules]"
+              "(https://plugins.qgis.org/docs/security-scanning/rules)",
+              "",
+              "This workflow provides a prediction of QGIS "
+              "security validation, not official approval.",
+          ])
+
+          # Write workflow summary
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write("\n".join(summary) + "\n")
 
+          # Print results to workflow log
           print("\n".join(summary))
 
-          if findings or secret_count:
-              print("::error::Security findings require review")
+          # Fail only for blocking findings or secrets
+          if not passed:
+              print("::error::Predicted QGIS security validation failed")
               raise SystemExit(1)
+
+          print("Predicted QGIS security validation PASSED")
           PY
 
+      # --------------------------------------------------
+      # 9. Upload security reports
+      # --------------------------------------------------
       - name: Upload security reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -223,6 +385,9 @@ jobs:
           path: ${{ runner.temp }}/reports/
           retention-days: 7
 
+      # --------------------------------------------------
+      # 10. Upload scanned UMEP plugin ZIP
+      # --------------------------------------------------
       - name: Upload scanned plugin ZIP
         if: always()
         uses: actions/upload-artifact@v4
